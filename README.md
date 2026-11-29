@@ -12,6 +12,8 @@ Built for meetings where people switch between Korean, Chinese, English and Japa
 
 [![Hanmadi showing a meeting in Korean, Chinese, Japanese, English and French with English translations](docs/assets/screenshot.png)](docs/assets/demo.mp4)
 
+Website: [kolee.kr/apps/hanmadi](https://kolee.kr/apps/hanmadi)
+
 ## Download
 
 [Download Hanmadi for macOS](https://github.com/yahoai/hanmadi/releases/latest) (Apple Silicon, macOS 13.3 or later). It's signed and notarized, and it updates itself. On first launch it downloads its speech and translation models (about 3 GB) once. After that it works offline.
