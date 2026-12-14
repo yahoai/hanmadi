@@ -314,27 +314,39 @@ $("#vfound").addEventListener("click",e=>{ if(e.target.closest("[data-fold]")){ 
   const b=e.target.closest("[data-v]"); if(b){ memory.vocab.push(b.dataset.v); localStorage.memory=JSON.stringify(memory); found(); toast(T("termAdded")); } });
 function share(){ const s=[]; doc.diar.forEach(([a,b,k])=>s[k]=(s[k]||0)+b-a); const tot=s.reduce((x,y)=>x+(y||0),0)||1; return s.map(v=>Math.round(100*(v||0)/tot)); }
 function nSpk(){ return Math.max(doc.speakers.length, ...doc.diar.map(d=>d[2]+1)); }
-let minorOpen = false;
+let minorOpen = false, swapFrom = null;
 function tools(){
   const sh = share(), all = Array.from({length:nSpk()},(_,i)=>i);
   // ponytail: under 2% is mostly diarization splitting one voice; fold them unless there is just one
   let minor = all.filter(i=>(sh[i]||0)<2 && !doc.speakers[i]?.name && editing!==`spk${i}`); if(minor.length<2) minor = [];
-  const shown = minorOpen ? all : all.filter(i=>!minor.includes(i));
-  $("#tools").innerHTML = shown.map(i=> editing===`spk${i}`
+  const shown = minorOpen || swapFrom!==null ? all : all.filter(i=>!minor.includes(i));
+  $("#tools").classList.toggle("picking", swapFrom!==null);
+  $("#tools").innerHTML = (swapFrom!==null ? `<p class="swaphint">${T("swapPick",esc(nameOf(swapFrom)))}</p>` : "") + shown.map(i=> editing===`spk${i}`
       ? `<input class="spkedit" data-spkin="${i}" value="${esc(nameOf(i))}">`
-      : `<button class="spk ${hidden.has(i)?"off":""}" data-spk="${i}" title="Double-click to rename"><span class="dot" style="background:var(--sp${i%6})"></span>${esc(nameOf(i))}<small class="num">${sh[i]||0}%</small></button>`).join("")
-    + (minor.length ? `<button class="spk more" data-minor>${minorOpen ? T("less") : `+${minor.length}`}</button>` : "")
+      : `<span class="fspk"><button class="spk ${hidden.has(i)?"off":""} ${swapFrom===i?"src":""}" data-spk="${i}"><span class="dot" style="background:var(--sp${i%6})"></span>${esc(nameOf(i))}<small class="num">${sh[i]||0}%</small></button><button class="fix" data-ren="${i}" title="${T("rename")}" aria-label="${T("rename")}"><svg viewBox="0 0 16 16"><path d="M3 13l1-3.5L10.5 3 13 5.5 6.5 12z"/></svg></button><button class="fix" data-swap="${i}" title="${T("swap")}" aria-label="${T("swap")}"><svg viewBox="0 0 16 16"><path d="M2.5 5.5h10L10 3M13.5 10.5h-10L6 13"/></svg></button></span>`).join("")
+    + (minor.length && swapFrom===null ? `<button class="spk more" data-minor>${minorOpen ? T("less") : `+${minor.length}`}</button>` : "")
     ;
   const inp = $(".spkedit"); if(inp){ inp.focus(); inp.select(); }
 }
 $("#q").oninput=e=>{ q=e.target.value; turns(); };
 $("#tools").addEventListener("click",e=>{ if(e.target.closest("[data-minor]")){ minorOpen=!minorOpen; tools(); return; }
+  const w=e.target.closest("[data-swap]"); if(w){ swapFrom = swapFrom===+w.dataset.swap ? null : +w.dataset.swap; tools(); return; }
+  if(swapFrom!==null){ const s=e.target.closest("[data-spk]"); if(s) swapSpk(swapFrom, +s.dataset.spk); return; }
+  const r=e.target.closest("[data-ren]"); if(r){ hidden.delete(+r.dataset.ren); editing=`spk${r.dataset.ren}`; tools(); return; }
   const s=e.target.closest("[data-spk]"); if(!s) return; const i=+s.dataset.spk; hidden.has(i)?hidden.delete(i):hidden.add(i); tools(); turns(); });
 $("#tools").addEventListener("dblclick",e=>{ const s=e.target.closest("[data-spk]"); if(!s) return; hidden.delete(+s.dataset.spk); editing=`spk${s.dataset.spk}`; tools(); });
 $("#tools").addEventListener("keydown",e=>{ const i=e.target.dataset.spkin; if(i===undefined) return; if(e.key==="Enter") e.target.blur(); if(e.key==="Escape"){ editing=null; tools(); } });
 $("#tools").addEventListener("focusout",e=>{ const i=e.target.dataset.spkin; if(i===undefined||editing===null) return; editing=null;
   while(doc.speakers.length<=+i) doc.speakers.push({name:"",langs:[]});
   doc.speakers[+i].name=e.target.value.trim(); save(); tools(); turns(); map(); });
+// diarization found the right voices but put the wrong names on them: swap two people (name and languages)
+function swapSpk(a, b){
+  swapFrom = null;
+  if(a!==b){ while(doc.speakers.length<=Math.max(a,b)) doc.speakers.push({name:"",langs:[]});
+    [doc.speakers[a],doc.speakers[b]]=[doc.speakers[b],doc.speakers[a]]; save(); turns(); map(); toast(T("swapped",nameOf(a),nameOf(b))); }
+  tools();
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && swapFrom!==null){ swapFrom=null; tools(); } });
 function hl(s){ return q ? esc(s).split(esc(q)).join(`<mark>${esc(q)}</mark>`) : esc(s); }
 function turns(){
   $("#turns").innerHTML = doc.turns.map((x,i)=>{

@@ -251,6 +251,14 @@ button.term:hover{text-decoration:line-through;color:var(--sub)}
 .fterm:hover .fix,.fix:focus-visible{opacity:1}
 .fix:hover{color:var(--ink);background:var(--hover)}
 .fix svg{width:13px;height:13px}
+.fspk{display:flex;align-items:center}
+.tools .fspk .spk{flex:1}
+.fspk:hover .fix{opacity:1}
+.swaphint{margin:0 10px 6px;font-size:12px;color:var(--sub)}
+.picking .fspk .fix{display:none}
+.picking .spk{cursor:pointer}
+.spk.src{background:var(--hover);opacity:1}
+.fspk .fix{width:22px;height:24px;border-radius:5px;display:grid;place-items:center;color:var(--muted);opacity:0;transition:opacity .12s}
 .termedit{height:24px;padding:0 8px;border-radius:5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:160px}
 #vnote:empty{display:none}
 .orig[contenteditable=true]{outline:1px solid var(--sp4);outline-offset:4px;border-radius:4px}
